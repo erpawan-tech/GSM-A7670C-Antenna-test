@@ -52,7 +52,7 @@ with port, path.open("w", newline="") as f:
             cells.add(cell)
         elif m := READING.search(line):
             row = [int(m[1]), int(m[2]), int(m[3]), float(m[4])]
-            rows.append(row)
+            rows.append(row + [cell])
             writer.writerow([datetime.now().isoformat(timespec="seconds"), args.antenna, *row, cell])
             f.flush()
             print(line)
@@ -62,13 +62,16 @@ with port, path.open("w", newline="") as f:
 if not rows:
     raise SystemExit("No readings received. Check module power and wiring.")
 
-print(f"\nAntenna {args.antenna}: {len(rows)} readings")
-for name, i in (("RSRP dBm", 2), ("RSRQ dB", 3), ("RSSI dBm", 1)):
-    v = [r[i] for r in rows]
-    print(f"  {name:9} mean {statistics.mean(v):7.1f}  median {statistics.median(v):7.1f}"
-          f"  min {min(v):6}  max {max(v):6}")
+# summarise each serving cell separately: different cells/bands are not comparable
 for c in sorted(cells):
-    print(f"  cell: {c}")
+    group = [r for r in rows if r[4] == c]
+    if not group:
+        continue
+    print(f"\nAntenna {args.antenna}: {len(group)} readings on {c}")
+    for name, i in (("RSRP dBm", 2), ("RSRQ dB", 3), ("RSSI dBm", 1)):
+        v = [r[i] for r in group]
+        print(f"  {name:9} mean {statistics.mean(v):7.1f}  median {statistics.median(v):7.1f}"
+              f"  min {min(v):6}  max {max(v):6}")
 if len(cells) > 1:
-    print("  WARNING: the serving cell changed during this run")
+    print("WARNING: the serving cell changed during this run")
 print(f"Saved to {path}")

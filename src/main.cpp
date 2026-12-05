@@ -86,6 +86,9 @@ void measure() {
     return;
   }
 
+  // Serving cell for this reading: results from different cells/bands are not comparable
+  query("AT+CPSI?", "+CPSI:");
+
   int dbm = -113 + 2 * rssi;
   if (samples == 0 || dbm < minDbm) minDbm = dbm;
   if (dbm > maxDbm) maxDbm = dbm;
