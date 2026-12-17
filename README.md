@@ -71,3 +71,7 @@ tools/band_sweep.py         sweeps B1, B3, B5, B8, B40, B41 and restores the ban
 results/                    raw CSV logs from every test
 A7670C_Antenna_Test_Report.pdf   method, results and limitations
 ```
+
+## License
+
+[MIT](LICENSE) (c) 2026 Pawan Singh.
